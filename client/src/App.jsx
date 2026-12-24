@@ -1,9 +1,25 @@
-import React from 'react'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Home from "./components/Home";
+import Shop from "./pages/Shop";
+// You can keep Shop if you still want a separate full shop page later
 
 const App = () => {
   return (
-    <div className='text-green-500 flex items-center justify-center h-screen text-7xl'>App</div>
-  )
-}
+    <BrowserRouter>
+      <Navbar />
 
-export default App
+      <Routes>
+        {/* Everything is now on the Home page */}
+        <Route path="/" element={<Home />} />
+        
+        {/* Optional: keep a dedicated shop page if needed */}
+        <Route path="/shop" element={<Shop />} />
+
+        <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
+
+export default App;
