@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import {
   Leaf,
   Menu,
@@ -9,28 +9,139 @@ import {
   UserRound,
   Sprout,
 } from "lucide-react";
+import useWishlistStore from "../stores/wishListStore";
+import useCartStore from "../stores/cartStore";
+
+// Each `section` must match an element id on the Home page
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "Shop", href: "/shop", section: "shop" },
+  { name: "Gardening Services", href: "/#services", section: "services" },
+  {
+    name: "Plant Finder",
+    href: "/#plant-finder",
+    section: "plant-finder",
+    icon: Sprout,
+  },
+  { name: "About Us", href: "/#about", section: "about" },
+];
 
 const Navbar = ({
-  cartCount = 0,
-  wishlistCount = 0,
-  onCartClick,
   onWishlistClick,
   onAccountClick,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState(null);
+  const headerRef = useRef(null);
+  const barRef = useRef(null);
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Shop", href: "/shop" },
-    { name: "Gardening Services", href: "/#services" },
-    { name: "About Us", href: "/#about" },
-  ];
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const { pathname, hash, key } = location;
 
+  const isWishlistPage = location.pathname === "/wishlist";
+
+  // wishList
+  const wishlist = useWishlistStore((state) => state.wishlist);
+
+  const wishlistCount = useWishlistStore(
+    (state) => state.wishlist.length
+  );
+
+  const cartCount = useCartStore(
+    (state) =>
+      state.cart.reduce((total, item) => total + (item.quantity || 1), 0)
+  );
   const closeMenu = () => setMenuOpen(false);
 
+  // Scroll to the right place after a link is clicked
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (hash) {
+        const target = document.getElementById(hash.slice(1));
+        if (!target) return;
+
+        const headerHeight = barRef.current?.offsetHeight ?? 0;
+        const top =
+          target.getBoundingClientRect().top + window.scrollY - headerHeight;
+
+        window.scrollTo({ top, behavior: "smooth" });
+      } else if (navigationType !== "POP") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash, key, navigationType]);
+
+  // On the Home page, track which section is on screen
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveSection(null);
+      return;
+    }
+
+    const updateActiveSection = () => {
+      // A section becomes active once its top passes just below the navbar
+      const line = (headerRef.current?.offsetHeight ?? 0) + 80;
+      const atBottom =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+
+      let current = null;
+      let currentTop = -Infinity;
+
+      navLinks.forEach(({ section }) => {
+        const element = section && document.getElementById(section);
+        if (!element) return;
+
+        const { top } = element.getBoundingClientRect();
+        const reached = atBottom ? top < window.innerHeight : top <= line;
+
+        if (reached && top > currentTop) {
+          current = section;
+          currentTop = top;
+        }
+      });
+
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
+  }, [pathname]);
+
+  const isActive = ({ href, section }) => {
+    // Homepage sections
+    if (section) {
+      return pathname === "/" && activeSection === section;
+    }
+
+    // Home page
+    if (href === "/") {
+      return pathname === "/" && !activeSection;
+    }
+
+    // Shop and other normal pages
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#e5e9df] bg-[#fafaf5]/95 backdrop-blur-xl">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-50 w-full border-b border-[#e5e9df] bg-[#fafaf5]/95 backdrop-blur-xl"
+    >
+      <nav
+        ref={barRef}
+        className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10"
+      >
         {/* Logo */}
         <Link
           to="/"
@@ -53,58 +164,65 @@ const Navbar = ({
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.href}
-              onClick={closeMenu}
-              className="relative py-2 text-sm font-medium text-[#657264] transition hover:text-[#244b36] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#76956b] after:transition-all hover:after:w-full"
-            >
-              {link.name}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const active = isActive(link);
+            const Icon = link.icon;
 
-          {/* Plant Finder */}
-          <Link
-            to="/#plant-finder"
-            onClick={closeMenu}
-            className="flex items-center gap-1.5 text-sm font-medium text-[#657264] transition hover:text-[#244b36]"
-          >
-            <Sprout size={16} />
-            Plant Finder
-          </Link>
+            return (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={closeMenu}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex items-center gap-1.5 py-2 text-sm font-medium transition hover:text-[#244b36] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#76956b] after:transition-all after:duration-300 ${active
+                  ? "text-[#244b36] after:w-full"
+                  : "text-[#657264] after:w-0 hover:after:w-full"
+                  }`}
+              >
+                {Icon && <Icon size={16} />}
+                {link.name}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
+
           {/* Wishlist */}
-          <button
-            onClick={onWishlistClick}
+          <Link
+            to="/wishlist"
             aria-label="Wishlist"
             className="relative hidden h-10 w-10 items-center justify-center rounded-full text-[#244b36] transition hover:bg-[#eaf0e5] sm:flex"
           >
-            <Heart size={20} />
+            <Heart
+              size={20}
+              className={`transition-colors ${isWishlistPage
+                  ? "fill-red-500 text-red-500"
+                  : "text-[#244b36]"
+                }`}
+            />
             {wishlistCount > 0 && (
               <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d18b65] px-1 text-[9px] font-bold text-white">
                 {wishlistCount}
               </span>
             )}
-          </button>
+          </Link>
 
           {/* Cart */}
-          <button
-            onClick={onCartClick}
+          <Link
+            to="/cart"
             aria-label="Shopping cart"
             className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#244b36] transition hover:bg-[#eaf0e5]"
           >
             <ShoppingBag size={20} />
+
             {cartCount > 0 && (
               <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d18b65] px-1 text-[9px] font-bold text-white">
                 {cartCount}
               </span>
             )}
-          </button>
-
+          </Link>
           {/* Account */}
           <button
             onClick={onAccountClick}
@@ -128,32 +246,35 @@ const Navbar = ({
 
       {/* Mobile Navigation */}
       <div
-        className={`overflow-hidden border-t border-[#e5e9df] bg-[#fafaf5] transition-all duration-300 lg:hidden ${
-          menuOpen
-            ? "max-h-[450px] opacity-100"
-            : "max-h-0 border-transparent opacity-0"
-        }`}
+        className={`overflow-hidden border-t border-[#e5e9df] bg-[#fafaf5] transition-all duration-300 lg:hidden ${menuOpen
+          ? "max-h-[450px] opacity-100"
+          : "max-h-0 border-transparent opacity-0"
+          }`}
       >
         <div className="space-y-1 px-5 py-4">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.href}
-              onClick={closeMenu}
-              className="block rounded-xl px-4 py-3 text-sm font-medium text-[#53634f] transition hover:bg-[#eaf0e5] hover:text-[#244b36]"
-            >
-              {link.name}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const active = isActive(link);
+            const Icon = link.icon;
 
-          <Link
-            to="/#plant-finder"
-            onClick={closeMenu}
-            className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-[#53634f] transition hover:bg-[#eaf0e5]"
-          >
-            <Sprout size={17} />
-            Plant Finder
-          </Link>
+            return (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={closeMenu}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-[#eaf0e5] hover:text-[#244b36] ${active ? "bg-[#eaf0e5] text-[#244b36]" : "text-[#53634f]"
+                  }`}
+              >
+                {Icon && <Icon size={17} />}
+                <span
+                  className={`border-b-2 pb-0.5 ${active ? "border-[#76956b]" : "border-transparent"
+                    }`}
+                >
+                  {link.name}
+                </span>
+              </Link>
+            );
+          })}
 
           <button
             onClick={() => {

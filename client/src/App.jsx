@@ -1,25 +1,37 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
+
+import ProductDetails from "./pages/ProductDetails";
+import GardeningServices from "./pages/GardeningServices";
+import PlantFinder from "./pages/PlantFinder";
+import About from "./pages/About";
+import Wishlist from "./pages/wishList";
+import Cart from "./pages/Cart";
 import Shop from "./pages/Shop";
-// You can keep Shop if you still want a separate full shop page later
 
 const App = () => {
   return (
     <BrowserRouter>
       <Navbar />
 
-      <Routes>
-        {/* Everything is now on the Home page */}
-        <Route path="/" element={<Home />} />
-        
-        {/* Optional: keep a dedicated shop page if needed */}
-        <Route path="/shop" element={<Shop />} />
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/services" element={<GardeningServices />} />
+          <Route path="/plant-finder" element={<PlantFinder />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/cart" element={<Cart />} />
+        </Routes>
+      </main>
 
-        <Route path="*" element={<h1>404 - Page Not Found</h1>} />
-      </Routes>
     </BrowserRouter>
   );
 };
 
 export default App;
+

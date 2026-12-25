@@ -3,9 +3,6 @@ import { useMemo, useState } from "react";
 import {
   Search,
   SlidersHorizontal,
-  ShoppingBag,
-  Heart,
-  Star,
   ArrowUpRight,
   Leaf,
   ChevronDown,
@@ -16,6 +13,9 @@ import {
   Shovel,
   Package,
 } from "lucide-react";
+
+import ProductDetails from "./ProductDetails";
+import ProductCard from "../components/ProductCard";
 
 const categories = [
   { name: "All Plants", icon: Sprout },
@@ -139,108 +139,13 @@ const formatPrice = (price) =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(price);
+  
 
-const ProductCard = ({ product, isWishlisted, onWishlist, onAddToCart }) => {
-  const discount = Math.round(
-    ((product.oldPrice - product.price) / product.oldPrice) * 100
-  );
-
-  return (
-    <article className="group overflow-hidden rounded-3xl border border-[#e9ede4] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#244b36]/10">
-      {/* Product Image */}
-      <div className="relative h-64 overflow-hidden bg-[#f0f2e9]">
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-        />
-
-        <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#52734d] shadow-sm">
-          {product.tag}
-        </span>
-
-        <span className="absolute bottom-4 left-4 rounded-full bg-[#244b36] px-3 py-1.5 text-xs font-bold text-white">
-          {discount}% OFF
-        </span>
-
-        <button
-          onClick={() => onWishlist(product)}
-          aria-label="Toggle wishlist"
-          className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full shadow-sm transition ${
-            isWishlisted
-              ? "bg-[#244b36] text-white"
-              : "bg-white text-[#244b36] hover:bg-[#244b36] hover:text-white"
-          }`}
-        >
-          <Heart size={18} fill={isWishlisted ? "currentColor" : "none"} />
-        </button>
-
-        <button
-          onClick={() => onAddToCart(product)}
-          className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-white text-[#244b36] opacity-0 shadow-lg transition duration-300 hover:bg-[#244b36] hover:text-white group-hover:translate-y-0 group-hover:opacity-100"
-          aria-label="Add to cart"
-        >
-          <ShoppingBag size={18} />
-        </button>
-      </div>
-
-      {/* Product Details */}
-      <div className="p-5">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#91a187]">
-          {product.category}
-        </p>
-
-        <h3 className="text-lg font-semibold text-[#244b36] transition group-hover:text-[#78936c]">
-          {product.name}
-        </h3>
-
-        <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#849080]">
-          {product.description}
-        </p>
-
-        <div className="mt-4 flex items-center gap-1">
-          <Star size={14} className="fill-[#d6a15b] text-[#d6a15b]" />
-          <span className="text-xs font-bold text-[#455443]">
-            {product.rating}
-          </span>
-          <span className="text-xs text-[#9ba395]">
-            ({product.reviews} reviews)
-          </span>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between border-t border-[#eef0e9] pt-4">
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-[#244b36]">
-              {formatPrice(product.price)}
-            </span>
-            <span className="text-xs text-[#a5ada0] line-through">
-              {formatPrice(product.oldPrice)}
-            </span>
-          </div>
-
-          <button
-            onClick={() => onAddToCart(product)}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#edf2e8] text-[#244b36] transition hover:bg-[#244b36] hover:text-white"
-            aria-label={`Add ${product.name} to cart`}
-          >
-            <ShoppingBag size={17} />
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-};
-
-const Shop = ({
-  onAddToCart = (product) => console.log("Added to cart:", product),
-  onWishlist = (product) => console.log("Wishlist:", product),
-  onProductClick = (product) => console.log("Product selected:", product),
-}) => {
+const Shop = ({ onProductClick = (product) => console.log("Product selected:", product) }) => {
   const [activeCategory, setActiveCategory] = useState("All Plants");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
-  const [wishlist, setWishlist] = useState([]);
+  // const [wishlist, setWishlist] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [maxPrice, setMaxPrice] = useState(2000);
 
@@ -269,16 +174,6 @@ const Shop = ({
 
     return result;
   }, [activeCategory, searchQuery, sortBy, maxPrice]);
-
-  const toggleWishlist = (product) => {
-    setWishlist((prev) =>
-      prev.includes(product.id)
-        ? prev.filter((id) => id !== product.id)
-        : [...prev, product.id]
-    );
-
-    onWishlist(product);
-  };
 
   return (
     <main className="min-h-screen bg-[#fafaf5]">
@@ -474,51 +369,42 @@ const Shop = ({
         )}
 
         {/* Products Grid */}
-        {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProducts.map((product) => (
-              <div
-                key={product.id}
-                onClick={() => onProductClick(product)}
-                className="cursor-pointer"
-              >
-                <div onClick={(e) => e.stopPropagation()}>
-                  <ProductCard
-                    product={product}
-                    isWishlisted={wishlist.includes(product.id)}
-                    onWishlist={toggleWishlist}
-                    onAddToCart={onAddToCart}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#dce5d6] bg-white py-20 text-center">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#edf2e8] text-[#78936c]">
-              <Sprout size={30} />
-            </div>
+{filteredProducts.length > 0 ? (
+  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {filteredProducts.map((product) => (
+      <ProductCard
+        key={product.id}
+        product={product}
+        onProductClick={onProductClick}
+      />
+    ))}
+  </div>
+) : (
+  <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#dce5d6] bg-white py-20 text-center">
+    <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#edf2e8] text-[#78936c]">
+      <Sprout size={30} />
+    </div>
 
-            <h3 className="font-serif text-2xl text-[#244b36]">
-              No plants found
-            </h3>
+    <h3 className="font-serif text-2xl text-[#244b36]">
+      No plants found
+    </h3>
 
-            <p className="mt-2 text-sm text-[#899486]">
-              Try another search or change your filters.
-            </p>
+    <p className="mt-2 text-sm text-[#899486]">
+      Try another search or change your filters.
+    </p>
 
-            <button
-              onClick={() => {
-                setSearchQuery("");
-                setActiveCategory("All Plants");
-                setMaxPrice(2000);
-              }}
-              className="mt-6 rounded-full bg-[#244b36] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#183b2b]"
-            >
-              Clear Filters
-            </button>
-          </div>
-        )}
+    <button
+      onClick={() => {
+        setSearchQuery("");
+        setActiveCategory("All Plants");
+        setMaxPrice(2000);
+      }}
+      className="mt-6 rounded-full bg-[#244b36] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#183b2b]"
+    >
+      Clear Filters
+    </button>
+  </div>
+)}
 
         {/* Bottom Banner */}
         <div className="relative mt-16 overflow-hidden rounded-[32px] bg-[#244b36] px-7 py-12 sm:px-12">
@@ -555,6 +441,9 @@ const Shop = ({
           </div>
         </div>
       </section>
+
+      
+      <ProductDetails />
     </main>
   );
 };
