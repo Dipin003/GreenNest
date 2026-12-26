@@ -224,13 +224,14 @@ const Navbar = ({
             )}
           </Link>
           {/* Account */}
-          <button
+          <Link
+          to={"/auth"}
             onClick={onAccountClick}
             className="hidden items-center gap-2 rounded-full bg-[#244b36] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#244b36]/10 transition hover:-translate-y-0.5 hover:bg-[#183b2b] sm:flex"
           >
             <UserRound size={17} />
             My Account
-          </button>
+          </Link>
 
           {/* Mobile Menu Button */}
           <button

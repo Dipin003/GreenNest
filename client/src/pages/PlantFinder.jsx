@@ -60,7 +60,7 @@ const plants = [
     care: "Easy",
     location: "Indoor",
     water: "Every 2 weeks",
-    description: "A useful succulent that loves bright indirect sunlight.",
+    description: "A useful succulent that loves bright sunlight.",
     image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=600",
     tags: ["Medicinal", "Beginner Friendly"],
   },
@@ -96,8 +96,18 @@ const questions = [
     title: "How much sunlight does your space receive?",
     subtitle: "Choose the lighting condition of your space.",
     options: [
-      { value: "Low", label: "Low Light", detail: "Shady or indirect light", icon: CloudSun },
-      { value: "Bright", label: "Bright Light", detail: "Plenty of natural sunlight", icon: Sun },
+      {
+        value: "Low",
+        label: "Low Light",
+        detail: "Shady or indirect light",
+        icon: CloudSun,
+      },
+      {
+        value: "Bright",
+        label: "Bright Light",
+        detail: "Plenty of natural sunlight",
+        icon: Sun,
+      },
     ],
   },
   {
@@ -105,8 +115,18 @@ const questions = [
     title: "How much time can you spend caring for plants?",
     subtitle: "We'll find plants that match your routine.",
     options: [
-      { value: "Easy", label: "Minimal Care", detail: "Busy lifestyle, low maintenance", icon: Leaf },
-      { value: "Regular", label: "Regular Care", detail: "I enjoy caring for plants", icon: Droplets },
+      {
+        value: "Easy",
+        label: "Minimal Care",
+        detail: "Busy lifestyle, low maintenance",
+        icon: Leaf,
+      },
+      {
+        value: "Regular",
+        label: "Regular Care",
+        detail: "I enjoy caring for plants",
+        icon: Droplets,
+      },
     ],
   },
   {
@@ -114,8 +134,18 @@ const questions = [
     title: "Where do you want to grow your plant?",
     subtitle: "Choose the perfect spot for your greenery.",
     options: [
-      { value: "Indoor", label: "Indoors", detail: "Bedroom, living room or office", icon: Home },
-      { value: "Outdoor", label: "Outdoors", detail: "Balcony, terrace or garden", icon: Trees },
+      {
+        value: "Indoor",
+        label: "Indoors",
+        detail: "Bedroom, living room or office",
+        icon: Home,
+      },
+      {
+        value: "Outdoor",
+        label: "Outdoors",
+        detail: "Balcony, terrace or garden",
+        icon: Trees,
+      },
     ],
   },
 ];
@@ -130,6 +160,7 @@ const PlantFinder = () => {
   const [answers, setAnswers] = useState(initialAnswers);
   const [showResults, setShowResults] = useState(false);
 
+  // Calculate plant recommendations
   const matches = useMemo(() => {
     return plants
       .map((plant) => {
@@ -139,16 +170,26 @@ const PlantFinder = () => {
         if (plant.care === answers.care) score++;
         if (plant.location === answers.location) score++;
 
-        return { ...plant, score, percentage: Math.round((score / 3) * 100) };
+        return {
+          ...plant,
+          score,
+          percentage: Math.round((score / 3) * 100),
+        };
       })
-      .filter((plant) => plant.score === 3);
+      .sort((a, b) => b.score - a.score);
   }, [answers]);
 
+  // Update user preferences
   const updateAnswer = (key, value) => {
-    setAnswers((prev) => ({ ...prev, [key]: value }));
+    setAnswers((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+
     setShowResults(false);
   };
 
+  // Reset preferences
   const resetFinder = () => {
     setAnswers(initialAnswers);
     setShowResults(false);
@@ -173,8 +214,8 @@ const PlantFinder = () => {
           </h2>
 
           <p className="mt-4 leading-7 text-gray-500">
-            Not sure which plant suits your lifestyle? Answer a few simple
-            questions and discover greenery that fits your space.
+            Answer a few simple questions and discover plants
+            that match your lifestyle.
           </p>
         </div>
 
@@ -196,6 +237,7 @@ const PlantFinder = () => {
                     <h3 className="text-lg font-bold text-gray-800">
                       {question.title}
                     </h3>
+
                     <p className="mt-1 text-sm text-gray-400">
                       {question.subtitle}
                     </p>
@@ -205,7 +247,8 @@ const PlantFinder = () => {
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {question.options.map((option) => {
                     const Icon = option.icon;
-                    const selected = answers[question.key] === option.value;
+                    const selected =
+                      answers[question.key] === option.value;
 
                     return (
                       <button
@@ -221,11 +264,13 @@ const PlantFinder = () => {
                             : "border-gray-200 hover:border-green-400 hover:bg-green-50/50"
                         }`}
                       >
-                        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-                          selected
-                            ? "bg-green-700 text-white"
-                            : "bg-gray-100 text-gray-600"
-                        }`}>
+                        <div
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+                            selected
+                              ? "bg-green-700 text-white"
+                              : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
                           <Icon size={23} />
                         </div>
 
@@ -233,6 +278,7 @@ const PlantFinder = () => {
                           <p className="font-semibold text-gray-800">
                             {option.label}
                           </p>
+
                           <p className="mt-1 text-xs text-gray-500">
                             {option.detail}
                           </p>
@@ -271,7 +317,7 @@ const PlantFinder = () => {
             </div>
           </div>
 
-          {/* Right Panel */}
+          {/* Results Panel */}
           <div className="relative flex min-h-[480px] flex-col overflow-hidden rounded-3xl bg-[#244b36] p-8 text-white sm:p-10">
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5" />
             <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-white/5" />
@@ -289,8 +335,8 @@ const PlantFinder = () => {
 
               <p className="mt-4 max-w-sm leading-7 text-green-100/80">
                 {showResults
-                  ? "Here are the plants that match all your preferences."
-                  : "Every plant has different needs. Tell us about your space and lifestyle to find your perfect green companion."}
+                  ? "Here are the plants ranked according to your preferences."
+                  : "Tell us about your space and lifestyle to find your perfect green companion."}
               </p>
 
               {!showResults ? (
@@ -304,42 +350,47 @@ const PlantFinder = () => {
                       <span className="rounded-full bg-white/15 p-1">
                         <Check size={15} />
                       </span>
-                      <span className="text-sm text-green-50">{item}</span>
+                      <span className="text-sm text-green-50">
+                        {item}
+                      </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="mt-8 space-y-4">
-                  {matches.length > 0 ? (
-                    matches.map((plant) => (
-                      <div
-                        key={plant.id}
-                        className="flex items-center gap-4 rounded-2xl bg-white/10 p-3"
-                      >
-                        <img
-                          src={plant.image}
-                          alt={plant.name}
-                          className="h-20 w-20 rounded-xl object-cover"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <h4 className="font-bold">{plant.name}</h4>
-                          <p className="mt-1 text-xs text-green-100/70">
-                            {plant.category}
-                          </p>
-                          <span className="mt-2 inline-block rounded-full bg-green-300/20 px-3 py-1 text-xs">
-                            {plant.percentage}% Match
-                          </span>
-                        </div>
+                <div className="mt-8 max-h-[480px] space-y-4 overflow-y-auto pr-2">
+                  {matches.map((plant) => (
+                    <div
+                      key={plant.id}
+                      className="flex items-center gap-4 rounded-2xl bg-white/10 p-3"
+                    >
+                      <img
+                        src={plant.image}
+                        alt={plant.name}
+                        className="h-20 w-20 rounded-xl object-cover"
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-bold">{plant.name}</h4>
+
+                        <p className="mt-1 text-xs text-green-100/70">
+                          {plant.category}
+                        </p>
+
+                        <span className="mt-2 inline-block rounded-full bg-green-300/20 px-3 py-1 text-xs">
+                          {plant.percentage}% Match
+                        </span>
+
+                        <p className="mt-2 text-xs text-green-100/70">
+                          <Droplets size={12} className="mr-1 inline" />
+                          {plant.water}
+                        </p>
                       </div>
-                    ))
-                  ) : (
-                    <div className="rounded-2xl bg-white/10 p-5">
-                      <p className="font-semibold">No exact matches yet.</p>
-                      <p className="mt-2 text-sm text-green-100/70">
-                        Try changing your preferences to discover more plants.
-                      </p>
                     </div>
-                  )}
+                  ))}
+
+                  <p className="pt-2 text-xs text-green-100/60">
+                    Recommendations are based on your selected preferences.
+                  </p>
                 </div>
               )}
 
