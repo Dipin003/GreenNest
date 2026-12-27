@@ -1,9 +1,26 @@
 
 import { useState } from "react";
-import { SignIn, SignUp } from "@clerk/clerk-react";
+import { SignIn, SignUp, useUser } from "@clerk/react";
+import { Navigate } from "react-router-dom";
+import { LoaderCircle } from "lucide-react";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
+  const { isSignedIn, isLoaded } = useUser();
+
+  // Wait for Clerk to load
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <LoaderCircle className="animate-spin text-green-700" size={32} />
+      </div>
+    );
+  }
+
+  // Redirect already logged-in users
+  if (isSignedIn) {
+    return <Navigate to="/account" replace />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f5f8f3] px-4 py-10">
@@ -26,12 +43,12 @@ const Auth = () => {
         {isLogin ? (
           <SignIn
             routing="hash"
-            forceRedirectUrl="/"
+            forceRedirectUrl="/account"
           />
         ) : (
           <SignUp
             routing="hash"
-            forceRedirectUrl="/"
+            forceRedirectUrl="/account"
           />
         )}
 

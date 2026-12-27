@@ -31,13 +31,17 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ["user", "seller", "admin"],
             default: "user",
-        }
         },
-        {
-            timestamps: true,
-        }  
+        isActive: {
+            type: Boolean,
+            default: true,
+        },
+    },
+    {
+        timestamps: true,
+    }
 );
 
-const User = mongoose.model("User" , userSchema);
+const User = mongoose.model("User", userSchema);
 
 export default User;

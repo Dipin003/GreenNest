@@ -1,8 +1,9 @@
 
 import { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useAuth } from "@clerk/clerk-react";
-import axios from "axios";
+import { useAuth } from "@clerk/react";
+
+import api, { attachAuthInterceptor } from "./services/api";
 
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
@@ -16,11 +17,20 @@ import Wishlist from "./pages/wishList";
 import Cart from "./pages/Cart";
 import Shop from "./pages/Shop";
 import Auth from "./pages/Auth";
+import Account from "./pages/Account";
 
 const SyncUser = () => {
   const { isSignedIn, userId, getToken } = useAuth();
   const syncedUser = useRef(null);
 
+  // Automatically attach Clerk token to Axios requests
+  useEffect(() => {
+    const detachInterceptor = attachAuthInterceptor(getToken);
+
+    return () => detachInterceptor();
+  }, [getToken]);
+
+  // Sync Clerk user with MongoDB
   useEffect(() => {
     const syncUserWithBackend = async () => {
       if (!isSignedIn || !userId) return;
@@ -29,17 +39,7 @@ const SyncUser = () => {
       syncedUser.current = userId;
 
       try {
-        const token = await getToken();
-
-        const { data } = await axios.post(
-          `${import.meta.env.VITE_API_URL}/api/users/sync`,
-          {},
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const { data } = await api.post("/api/users/sync");
 
         console.log("GreenNest User Sync:", data.message);
       } catch (error) {
@@ -78,6 +78,7 @@ const App = () => {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/auth/*" element={<Auth />} />
+          <Route path="/account" element={<Account />} />
         </Routes>
       </main>
     </BrowserRouter>

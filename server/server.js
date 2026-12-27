@@ -4,6 +4,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import { clerkMiddleware } from "@clerk/express";
 import userRoutes from './routes/userRoutes.js';
+import productRoutes from "./routes/productRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -17,8 +18,8 @@ app.use(
 );
 
 // Middlewares
-app.use(clerkMiddleware());
 app.use(express.json());
+app.use(clerkMiddleware());
 
 // MongoDB Connection
 mongoose
@@ -26,7 +27,10 @@ mongoose
   .then(() => console.log("MongoDB Connected Successfully"))
   .catch((error) => console.log("MongoDB Error:", error.message));
 
+
+// Routes
 app.use("/api/users", userRoutes);
+app.use("/api/products", productRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
