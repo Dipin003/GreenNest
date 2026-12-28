@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { clerkMiddleware } from "@clerk/express";
 import userRoutes from './routes/userRoutes.js';
 import productRoutes from "./routes/productRoutes.js";
+import sellerApplicationRoutes from "./routes/sellerApplicationRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -31,7 +32,7 @@ mongoose
 // Routes
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
-
+app.use("/api/seller-applications", sellerApplicationRoutes);
 // Test Route
 app.get("/", (req, res) => {
   res.send("Welcome to GreenNest API 🌱");

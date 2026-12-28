@@ -174,19 +174,19 @@ const Account = () => {
               </p>
 
               <p className="text-green-200 text-sm mt-3">
-                Seller applications will be available soon.
+                Apply now and get your seller account approved by our admin team.
               </p>
             </div>
 
-            <button
-              disabled
-              className="px-6 py-3 rounded-xl bg-white/20 text-white/70 font-semibold cursor-not-allowed"
+            <Link
+              to="/become-seller"
+              className="px-6 py-3 rounded-xl bg-white text-green-800 font-semibold hover:bg-green-100 transition flex items-center gap-2"
             >
-              Apply Soon
-            </button>
+              Apply Now
+              <ArrowRight size={18} />
+            </Link>
           </div>
         </div>
-
         {/* Sign Out */}
         <div className="flex justify-end">
           <button

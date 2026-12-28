@@ -18,6 +18,8 @@ import Cart from "./pages/Cart";
 import Shop from "./pages/Shop";
 import Auth from "./pages/Auth";
 import Account from "./pages/Account";
+import AddProduct from "./pages/AddProduct";
+import BecomeSeller from "./pages/BecomeSeller";
 
 const SyncUser = () => {
   const { isSignedIn, userId, getToken } = useAuth();
@@ -79,6 +81,8 @@ const App = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/auth/*" element={<Auth />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/seller/products/new" element={<AddProduct />} />
+          <Route path="/become-seller" element={<BecomeSeller />} />
         </Routes>
       </main>
     </BrowserRouter>
