@@ -1,13 +1,19 @@
 
 import { useEffect, useRef } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
+
 import { useAuth } from "@clerk/react";
+import { Toaster } from "sonner";
 
 import api, { attachAuthInterceptor } from "./services/api";
 
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
-import { Toaster } from "sonner";
 
 import ProductDetails from "./pages/ProductDetails";
 import GardeningServices from "./pages/GardeningServices";
@@ -21,18 +27,21 @@ import Account from "./pages/Account";
 import AddProduct from "./pages/AddProduct";
 import BecomeSeller from "./pages/BecomeSeller";
 
+// Admin Components
+import AdminLayout from "./components/admin/adminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import SellerApplications from "./pages/admin/SellerApplication";
+
+// Sync Clerk User with MongoDB
 const SyncUser = () => {
   const { isSignedIn, userId, getToken } = useAuth();
   const syncedUser = useRef(null);
 
-  // Automatically attach Clerk token to Axios requests
   useEffect(() => {
     const detachInterceptor = attachAuthInterceptor(getToken);
-
     return () => detachInterceptor();
   }, [getToken]);
 
-  // Sync Clerk user with MongoDB
   useEffect(() => {
     const syncUserWithBackend = async () => {
       if (!isSignedIn || !userId) return;
@@ -42,7 +51,6 @@ const SyncUser = () => {
 
       try {
         const { data } = await api.post("/api/users/sync");
-
         console.log("GreenNest User Sync:", data.message);
       } catch (error) {
         syncedUser.current = null;
@@ -60,17 +68,30 @@ const SyncUser = () => {
   return null;
 };
 
-const App = () => {
+// Hide normal Navbar inside Admin Dashboard
+const SiteNavbar = () => {
+  const { pathname } = useLocation();
+
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
+
+  return <Navbar />;
+};
+
+// Application Routes
+const AppContent = () => {
   return (
-    <BrowserRouter>
+    <>
       <SyncUser />
 
       <Toaster position="top-right" richColors closeButton />
 
-      <Navbar />
+      <SiteNavbar />
 
       <main>
         <Routes>
+          {/* Public Website */}
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:id" element={<ProductDetails />} />
@@ -81,10 +102,64 @@ const App = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/auth/*" element={<Auth />} />
           <Route path="/account" element={<Account />} />
-          <Route path="/seller/products/new" element={<AddProduct />} />
-          <Route path="/become-seller" element={<BecomeSeller />} />
+
+          {/* Seller Routes */}
+          <Route
+            path="/seller/products/new"
+            element={<AddProduct />}
+          />
+          <Route
+            path="/become-seller"
+            element={<BecomeSeller />}
+          />
+
+          {/* Admin Routes */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+
+            <Route
+              path="sellers"
+              element={<SellerApplications />}
+            />
+
+            <Route
+              path="products"
+              element={
+                <h1 className="text-2xl font-bold">
+                  Product Management — Coming Soon
+                </h1>
+              }
+            />
+
+            <Route
+              path="users"
+              element={
+                <h1 className="text-2xl font-bold">
+                  User Management — Coming Soon
+                </h1>
+              }
+            />
+
+            <Route
+              path="orders"
+              element={
+                <h1 className="text-2xl font-bold">
+                  Order Management — Coming Soon
+                </h1>
+              }
+            />
+          </Route>
         </Routes>
       </main>
+    </>
+  );
+};
+
+// Main App
+const App = () => {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 };

@@ -1,7 +1,8 @@
 
 import express from "express";
-import { syncUser } from "../controllers/userController.js";
+import { getCurrentUser, syncUser } from "../controllers/userController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import userMiddleware from "../middleware/userMiddleware.js";
 
 
 
@@ -14,5 +15,7 @@ router.post("/test", (req, res) => {
   });
 });
 router.post("/sync", authMiddleware , syncUser)
+
+router.get("/me", authMiddleware, userMiddleware, getCurrentUser);
 
 export default router;

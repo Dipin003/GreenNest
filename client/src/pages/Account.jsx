@@ -11,10 +11,22 @@ import {
   ArrowRight,
   LoaderCircle,
 } from "lucide-react";
+import { useAuth } from "@clerk/react";
 
 const Account = () => {
   const { user, isLoaded, isSignedIn } = useUser();
   const { signOut } = useClerk();
+
+const { getToken } = useAuth();
+
+const generateToken = async () => {
+  try {
+    const token = await getToken();
+    console.log("Admin Token:", token);
+  } catch (error) {
+    console.error("Token Error:", error);
+  }
+};
 
   if (!isLoaded) {
     return (
@@ -197,6 +209,13 @@ const Account = () => {
             Sign Out
           </button>
         </div>
+
+        <button
+  onClick={generateToken}
+  className="bg-green-600 text-white px-4 py-2 rounded-lg"
+>
+  Generate Admin Token
+</button>
 
       </div>
     </div>
