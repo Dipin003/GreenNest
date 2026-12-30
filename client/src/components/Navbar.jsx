@@ -11,6 +11,7 @@ import {
   UserRound,
   Sprout,
   ShieldCheck,
+  Store,
 } from "lucide-react";
 
 import useWishlistStore from "../stores/wishListStore";
@@ -34,7 +35,7 @@ const navLinks = [
 const Navbar = ({ onWishlistClick, onAccountClick }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userRole, setUserRole] = useState(null);
 
   const headerRef = useRef(null);
   const barRef = useRef(null);
@@ -51,24 +52,22 @@ const Navbar = ({ onWishlistClick, onAccountClick }) => {
   useEffect(() => {
     let cancelled = false;
 
-    const checkAdmin = async () => {
+    const checkUserRole = async () => {
       if (!isLoaded) return;
 
       if (!isSignedIn || !userId) {
-        setIsAdmin(false);
+        setUserRole(null);
         return;
       }
 
       try {
-        // Get Clerk authentication token
         const token = await getToken();
 
         if (!token) {
-          setIsAdmin(false);
+          setUserRole(null);
           return;
         }
 
-        // Get user role from backend
         const { data } = await api.get("/api/users/me", {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -76,26 +75,29 @@ const Navbar = ({ onWishlistClick, onAccountClick }) => {
         });
 
         if (!cancelled) {
-          setIsAdmin(data.success && data.user?.role === "admin");
+          setUserRole(data.success ? data.user?.role : null);
           console.log("GreenNest User Role:", data.user?.role);
         }
       } catch (error) {
         if (!cancelled) {
-          setIsAdmin(false);
+          setUserRole(null);
           console.error(
-            "Admin Check Error:",
+            "User Role Check Error:",
             error.response?.data?.message || error.message
           );
         }
       }
     };
 
-    checkAdmin();
+    checkUserRole();
 
     return () => {
       cancelled = true;
     };
   }, [isLoaded, isSignedIn, userId, getToken]);
+
+  const isAdmin = userRole === "admin";
+  const isSeller = userRole === "seller";
 
   // Wishlist
   const wishlistCount = useWishlistStore(
@@ -248,7 +250,7 @@ const Navbar = ({ onWishlistClick, onAccountClick }) => {
             );
           })}
 
-          {/* Admin Dashboard - Only visible to admins */}
+          {/* Admin Dashboard */}
           {isAdmin && (
             <Link
               to="/admin"
@@ -261,6 +263,22 @@ const Navbar = ({ onWishlistClick, onAccountClick }) => {
             >
               <ShieldCheck size={17} />
               Admin Dashboard
+            </Link>
+          )}
+
+          {/* Seller Dashboard */}
+          {isSeller && (
+            <Link
+              to="/seller"
+              onClick={closeMenu}
+              className={`relative flex items-center gap-2 py-2 text-sm font-semibold transition hover:text-[#76956b] ${
+                pathname.startsWith("/seller")
+                  ? "text-[#244b36]"
+                  : "text-[#657264]"
+              }`}
+            >
+              <Store size={17} />
+              Seller Dashboard
             </Link>
           )}
         </div>
@@ -330,7 +348,7 @@ const Navbar = ({ onWishlistClick, onAccountClick }) => {
       <div
         className={`overflow-hidden border-t border-[#e5e9df] bg-[#fafaf5] transition-all duration-300 lg:hidden ${
           menuOpen
-            ? "max-h-[550px] opacity-100"
+            ? "max-h-[650px] opacity-100"
             : "max-h-0 border-transparent opacity-0"
         }`}
       >
@@ -374,6 +392,18 @@ const Navbar = ({ onWishlistClick, onAccountClick }) => {
             >
               <ShieldCheck size={17} />
               Admin Dashboard
+            </Link>
+          )}
+
+          {/* Mobile Seller Dashboard */}
+          {isSeller && (
+            <Link
+              to="/seller"
+              onClick={closeMenu}
+              className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[#244b36] transition hover:bg-[#eaf0e5]"
+            >
+              <Store size={17} />
+              Seller Dashboard
             </Link>
           )}
 

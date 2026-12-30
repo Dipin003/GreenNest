@@ -15,6 +15,7 @@ import api, { attachAuthInterceptor } from "./services/api";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 
+// Public Pages
 import ProductDetails from "./pages/ProductDetails";
 import GardeningServices from "./pages/GardeningServices";
 import PlantFinder from "./pages/PlantFinder";
@@ -30,7 +31,11 @@ import BecomeSeller from "./pages/BecomeSeller";
 // Admin Components
 import AdminLayout from "./components/admin/adminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import SellerApplications from "./pages/admin/SellerApplication";
+import SellerApplications from "./pages/admin/sellerApplication";
+
+// Seller Components
+import SellerLayout from "./components/seller/sellerLayout";
+import SellerDashboard from "./components/seller/sellerDashboard";
 
 // Sync Clerk User with MongoDB
 const SyncUser = () => {
@@ -68,11 +73,14 @@ const SyncUser = () => {
   return null;
 };
 
-// Hide normal Navbar inside Admin Dashboard
+// Hide normal Navbar inside Admin and Seller Dashboard
 const SiteNavbar = () => {
   const { pathname } = useLocation();
 
-  if (pathname.startsWith("/admin")) {
+  if (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/seller")
+  ) {
     return null;
   }
 
@@ -103,17 +111,59 @@ const AppContent = () => {
           <Route path="/auth/*" element={<Auth />} />
           <Route path="/account" element={<Account />} />
 
-          {/* Seller Routes */}
-          <Route
-            path="/seller/products/new"
-            element={<AddProduct />}
-          />
+          {/* Seller Application */}
           <Route
             path="/become-seller"
             element={<BecomeSeller />}
           />
 
-          {/* Admin Routes */}
+          {/* Seller Dashboard */}
+          <Route path="/seller" element={<SellerLayout />}>
+            <Route index element={<SellerDashboard />} />
+
+            <Route
+              path="products"
+              element={
+                <h1 className="text-2xl font-bold text-green-800">
+                  My Products — Coming Soon
+                </h1>
+              }
+            />
+
+            <Route
+              path="products/new"
+              element={<AddProduct />}
+            />
+
+            <Route
+              path="products/edit/:id"
+              element={
+                <h1 className="text-2xl font-bold text-green-800">
+                  Edit Product — Coming Soon
+                </h1>
+              }
+            />
+
+            <Route
+              path="orders"
+              element={
+                <h1 className="text-2xl font-bold text-green-800">
+                  Seller Orders — Coming Soon
+                </h1>
+              }
+            />
+
+            <Route
+              path="store"
+              element={
+                <h1 className="text-2xl font-bold text-green-800">
+                  Store Settings — Coming Soon
+                </h1>
+              }
+            />
+          </Route>
+
+          {/* Admin Dashboard */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
 
