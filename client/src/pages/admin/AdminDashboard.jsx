@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Package,
   ShoppingBag,
+  ClipboardCheck,
 } from "lucide-react";
 
 const AdminDashboard = () => {
@@ -54,6 +55,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-8">
+      {/* Dashboard Header */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
           Dashboard Overview
@@ -63,6 +65,7 @@ const AdminDashboard = () => {
         </p>
       </div>
 
+      {/* Seller Statistics */}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -90,6 +93,7 @@ const AdminDashboard = () => {
         })}
       </div>
 
+      {/* Recent Seller Applications */}
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -146,33 +150,58 @@ const AdminDashboard = () => {
         </div>
       </div>
 
+      {/* Management Tools */}
       <div>
         <h2 className="mb-4 text-lg font-bold text-gray-900">
           More Management Tools
         </h2>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border bg-white p-6">
-            <Package className="text-green-700" size={27} />
-            <h3 className="mt-4 font-bold">Product Management</h3>
-            <p className="mt-2 text-sm text-gray-500">
-              Review product listings and manage marketplace inventory.
-            </p>
-            <p className="mt-4 text-xs font-semibold text-gray-400">
-              Product management coming next
-            </p>
-          </div>
 
-          <div className="rounded-2xl border bg-white p-6">
+          {/* Product Management */}
+          <Link
+            to="/admin/products"
+            className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <Package className="text-green-700" size={27} />
+              <ArrowUpRight
+                size={19}
+                className="text-gray-400 transition group-hover:text-green-700"
+              />
+            </div>
+
+            <h3 className="mt-4 font-bold text-gray-900">
+              Product Management
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Review seller product listings and manage marketplace inventory.
+            </p>
+
+            <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-green-700">
+              <ClipboardCheck size={17} />
+              Review Product Requests
+            </div>
+          </Link>
+
+          {/* Order Management */}
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
             <ShoppingBag className="text-green-700" size={27} />
-            <h3 className="mt-4 font-bold">Order Management</h3>
+
+            <h3 className="mt-4 font-bold text-gray-900">
+              Order Management
+            </h3>
+
             <p className="mt-2 text-sm text-gray-500">
               Monitor customer orders and manage order statuses.
             </p>
-            <p className="mt-4 text-xs font-semibold text-gray-400">
+
+            <p className="mt-5 text-xs font-semibold text-gray-400">
               Order management coming later
             </p>
           </div>
+
         </div>
       </div>
     </div>

@@ -84,10 +84,9 @@ const SellerSidebar = ({ open, onClose }) => {
                   end={item.end}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                      isActive
-                        ? "bg-green-100 text-green-800"
-                        : "text-gray-600 hover:bg-green-50 hover:text-green-800"
+                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${isActive
+                      ? "bg-green-100 text-green-800"
+                      : "text-gray-600 hover:bg-green-50 hover:text-green-800"
                     }`
                   }
                 >

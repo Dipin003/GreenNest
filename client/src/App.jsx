@@ -36,6 +36,8 @@ import SellerApplications from "./pages/admin/sellerApplication";
 // Seller Components
 import SellerLayout from "./components/seller/sellerLayout";
 import SellerDashboard from "./components/seller/sellerDashboard";
+import AdminProducts from "./pages/admin/AdminProduct";
+import SellerProducts from "./pages/seller/SellerProducts";
 
 // Sync Clerk User with MongoDB
 const SyncUser = () => {
@@ -123,11 +125,7 @@ const AppContent = () => {
 
             <Route
               path="products"
-              element={
-                <h1 className="text-2xl font-bold text-green-800">
-                  My Products — Coming Soon
-                </h1>
-              }
+              element={<SellerProducts />}
             />
 
             <Route
@@ -174,11 +172,7 @@ const AppContent = () => {
 
             <Route
               path="products"
-              element={
-                <h1 className="text-2xl font-bold">
-                  Product Management — Coming Soon
-                </h1>
-              }
+              element={<AdminProducts />}
             />
 
             <Route
